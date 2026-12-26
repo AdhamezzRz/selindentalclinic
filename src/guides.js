@@ -42,7 +42,7 @@ module.exports = [
     ],
   },
   {
-    slug: 'hollywood-smile-guide', date: DATE, treatment: 'digital-smile-design', image: '/media/cases/case-02-after.jpg', readMins: 4,
+    slug: 'hollywood-smile-guide', date: DATE, treatment: 'digital-smile-design', image: '/media/cases/case-03-after.jpg', readMins: 4,
     category: b('Smile design', 'تصميم الابتسامة'),
     title: b('What Is a Hollywood Smile, and Can It Look Natural?', 'ما هي هوليود سمايل؟ وهل يمكن أن تبدو طبيعية؟'),
     excerpt: b('What the phrase really means, the treatments behind it, and how to keep the result yours.', 'المعنى الحقيقي للمصطلح، والعلاجات وراءه، وكيف تظل النتيجة شبهك أنت.'),
