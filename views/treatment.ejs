@@ -14,7 +14,7 @@
       </div>
     </div>
     <div class="thero-img">
-      <div class="thero-arch" data-parallax><img src="<%= tr.image %>" alt="<%= t(tr.name) %>" decoding="async"></div>
+      <div class="thero-arch" data-parallax><img src="<%= tr.image %>" <%- srcset(tr.image) %> alt="<%= t(tr.name) %>" fetchpriority="high" decoding="async"></div>
       <div class="thero-badge"><span><%= s('treat.duration') %></span><strong><%= t(tr.duration) %></strong></div>
     </div>
   </div>

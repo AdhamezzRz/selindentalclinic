@@ -4,6 +4,7 @@
  * Hostinger: start command `npm start` (entry file: server.js).
  */
 const path = require('path');
+const fs = require('fs');
 const express = require('express');
 const compression = require('compression');
 const helmet = require('helmet');
@@ -76,6 +77,12 @@ app.use('/vendor/lenis', express.static(path.join(__dirname, 'node_modules/lenis
 app.use(express.static(path.join(__dirname, 'public'), staticOpts(isProd ? '1d' : 0)));
 
 // ── View helpers ────────────────────────────────────────────
+// Phone-size versions (name-800.webp) of case and clinic photos → srcset/sizes attributes.
+const SMALL = new Set(['cases', 'tour'].flatMap((d) => fs.readdirSync(path.join(__dirname, 'public/media', d)).filter((f) => f.endsWith('-800.webp')).map((f) => `/media/${d}/${f}`)));
+function srcset(src, sizes = '(max-width: 900px) 100vw, 50vw') {
+  const small = String(src || '').replace(/\.jpg$/, '-800.webp');
+  return SMALL.has(small) ? `srcset="${small} 800w, ${src} ${src.includes('/tour/') ? 900 : src.includes('/face-') ? 1200 : 1600}w" sizes="${sizes}"` : '';
+}
 const assetVersion = Date.now().toString(36);
 const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -96,7 +103,7 @@ function makeLocals(lang, req) {
   return {
     lang,
     dir: lang === 'ar' ? 'rtl' : 'ltr',
-    t, s, link, altLink, pathNoLang, waLink, fmtDate,
+    t, s, srcset, link, altLink, pathNoLang, waLink, fmtDate,
     config, content, posts, local,
     v: assetVersion,
     canonical: BASE() + (lang === 'ar' ? '/ar' + suffix : suffix || '/'),
