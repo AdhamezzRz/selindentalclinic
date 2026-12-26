@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title><%= title ? title + ' — ' + (lang === 'ar' ? 'سيلين لتجميل الأسنان' : 'SÉLIN Dental Aesthetics') : s('meta.title') %></title>
+  <title><%= title ? title + (title.length > 40 ? (lang === 'ar' ? ' | سيلين' : ' | SÉLIN') : (lang === 'ar' ? ' | سيلين لتجميل الأسنان' : ' | SÉLIN Dental Aesthetics')) : s('meta.title') %></title>
   <meta name="description" content="<%= typeof description !== 'undefined' && description ? description : s('meta.desc') %>">
   <meta name="theme-color" content="#0F1520">
   <link rel="canonical" href="<%= canonical %>">
@@ -12,6 +12,7 @@
   <link rel="alternate" hreflang="x-default" href="<%= hrefEn %>">
   <meta name="robots" content="<%= typeof noindex !== 'undefined' && noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' %>">
   <% if (config.google.siteVerification) { %><meta name="google-site-verification" content="<%= config.google.siteVerification %>"><% } %>
+  <% if (config.bingVerification) { %><meta name="msvalidate.01" content="<%= config.bingVerification %>"><% } %>
   <meta name="author" content="SÉLIN Dental Aesthetics">
   <link rel="alternate" type="text/plain" title="LLM summary" href="/llms.txt">
   <link rel="icon" href="/favicon.ico" sizes="48x48">

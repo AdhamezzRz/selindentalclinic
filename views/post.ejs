@@ -11,8 +11,13 @@
           <% if (author) { %>
           <span class="post-av" aria-hidden="true"><%= author.initials %></span>
           <span>
-            <span class="post-by"><%= s('blog.by') %> <a class="ulink" href="<%= link('/doctors') %>" rel="author"><strong><%= t(author.name) %></strong></a></span>
+            <span class="post-by"><%= s('blog.by') %> <a class="ulink" href="<%= link('/doctors/' + author.slug) %>" rel="author"><strong><%= t(author.name) %></strong></a></span>
             <span class="post-dates"><time datetime="<%= post.date %>"><%= fmtDate(post.date) %></time> · <%= post.readMins %> <%= s('blog.min') %><% if (post.updated && post.updated !== post.date) { %> · <%= s('blog.updated') %> <time datetime="<%= post.updated %>"><%= fmtDate(post.updated) %></time><% } %></span>
+          </span>
+          <% } else { %>
+          <span>
+            <span class="post-by"><%= s('blog.by') %> <strong><%= lang === 'ar' ? 'فريق سيلين' : 'the SÉLIN team' %></strong></span>
+            <span class="post-dates"><time datetime="<%= post.date %>"><%= fmtDate(post.date) %></time> · <%= post.readMins %> <%= s('blog.min') %></span>
           </span>
           <% } %>
         </div>

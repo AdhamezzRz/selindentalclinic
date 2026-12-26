@@ -4,7 +4,6 @@
  * Hostinger: start command `npm start` (entry file: server.js).
  */
 const path = require('path');
-const fs = require('fs');
 const express = require('express');
 const compression = require('compression');
 const helmet = require('helmet');
@@ -15,12 +14,16 @@ const { posts } = require('./src/blog');
 const { ui } = require('./src/i18n');
 const { buildGraph } = require('./src/seo');
 const { saveBooking } = require('./src/booking');
+const local = require('./src/local');
+const storage = require('./src/storage');
+const indexnow = require('./src/indexnow');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 const isProd = process.env.NODE_ENV === 'production';
 const BASE = () => config.brand.siteUrl.replace(/\/$/, '');
-const BUILD_DATE = new Date().toISOString().slice(0, 10);
+// Sitemap <lastmod> for non-article pages. Change it when their content really changes.
+const CONTENT_UPDATED = '2026-12-26';
 
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
@@ -48,6 +51,14 @@ app.use(
 );
 app.use(compression());
 app.use(express.json({ limit: '20kb' }));
+
+// One host only: www → the main domain.
+app.use((req, res, next) => {
+  if (req.hostname.startsWith('www.') && req.hostname.slice(4) === new URL(BASE()).hostname && ['GET', 'HEAD'].includes(req.method)) {
+    return res.redirect(301, BASE() + req.originalUrl);
+  }
+  next();
+});
 
 // Redirect trailing slashes (except root) → one canonical URL per page.
 app.use((req, res, next) => {
@@ -86,7 +97,7 @@ function makeLocals(lang, req) {
     lang,
     dir: lang === 'ar' ? 'rtl' : 'ltr',
     t, s, link, altLink, pathNoLang, waLink, fmtDate,
-    config, content, posts,
+    config, content, posts, local,
     v: assetVersion,
     canonical: BASE() + (lang === 'ar' ? '/ar' + suffix : suffix || '/'),
     hrefEn: BASE() + (suffix || '/'),
@@ -132,7 +143,7 @@ router.get('/', (req, res) => {
 router.get('/treatments', (req, res) => {
   const L = res.locals.L;
   render(res, 'treatments', {
-    ...L, page: 'treatments', title: L.s('nav.treatments'), description: L.s('treatments.page.sub'),
+    ...L, page: 'treatments', title: L.t({ en: 'Cosmetic Dental Treatments in New Cairo', ar: 'علاجات تجميل الأسنان في القاهرة الجديدة' }), description: L.s('treatments.page.sub'),
     crumbs: crumb(L, { name: L.s('nav.treatments'), url: L.link('/treatments') }),
   });
 });
@@ -149,7 +160,9 @@ router.get('/treatments/:slug', (req, res, next) => {
     nextTr: content.treatments[(idx + 1) % content.treatments.length],
     related: content.cases.filter((c) => c.treatment === tr.slug && c.view === 'smile').slice(0, 4),
     relatedPosts: posts.filter((p) => p.treatment === tr.slug).slice(0, 2),
-    title: L.t(tr.name), description: L.t(tr.short), ogImage: tr.image,
+    title: `${L.t(tr.name)} ${L.t({ en: 'in New Cairo', ar: 'في القاهرة الجديدة' })}`,
+    description: `${L.t(tr.short)} ${L.t({ en: `${L.t(tr.duration)}. SÉLIN, Mivida, New Cairo.`, ar: `${L.t(tr.duration)}. سيلين، ميفيدا، القاهرة الجديدة.` })}`,
+    ogImage: tr.image,
     crumbs: crumb(L, { name: L.s('nav.treatments'), url: L.link('/treatments') }, { name: L.t(tr.name), url: L.link('/treatments/' + tr.slug) }),
     seoData: { tr, image: tr.image },
   });
@@ -158,7 +171,8 @@ router.get('/treatments/:slug', (req, res, next) => {
 router.get('/cases', (req, res) => {
   const L = res.locals.L;
   render(res, 'cases', {
-    ...L, page: 'cases', title: L.s('nav.cases'), description: L.s('cases.sub'), ogImage: content.cases[0] && content.cases[0].after,
+    ...L, page: 'cases', title: L.t({ en: 'Before & After: Real Veneer Cases', ar: 'قبل وبعد: حالات فينير حقيقية' }),
+    description: L.t({ en: 'Real before-and-after smiles from SÉLIN Dental Aesthetics in New Cairo: porcelain veneer cases by Dr. Walid Zaki and Dr. Mohammed Khaled.', ar: 'صور حقيقية قبل وبعد من عيادة سيلين لتجميل الأسنان في القاهرة الجديدة: حالات فينير بورسلين مع د. وليد زكي ود. محمد خالد.' }), ogImage: content.cases[0] && content.cases[0].after,
     crumbs: crumb(L, { name: L.s('nav.cases'), url: L.link('/cases') }),
   });
 });
@@ -171,10 +185,33 @@ router.get('/doctors', (req, res) => {
   });
 });
 
+router.get('/doctors/:slug', (req, res, next) => {
+  const L = res.locals.L;
+  const d = content.doctors.find((x) => x.slug === req.params.slug);
+  if (!d) return next();
+  render(res, 'profile', {
+    ...L, page: 'doctors', kind: 'profile', d,
+    title: `${L.t(d.name)}${L.lang === 'ar' ? '،' : ','} ${L.t({ en: 'Cosmetic Dentist in New Cairo', ar: 'طبيب تجميل أسنان في القاهرة الجديدة' })}`,
+    description: `${L.t(d.name)}, ${L.t(d.role)}, ${L.t({ en: 'SÉLIN Dental Aesthetics, New Cairo', ar: 'سيلين لتجميل الأسنان، القاهرة الجديدة' })}. ${L.t(d.credentials)}.`,
+    ogImage: d.photo,
+    crumbs: crumb(L, { name: L.s('nav.doctors'), url: L.link('/doctors') }, { name: L.t(d.name), url: L.link('/doctors/' + d.slug) }),
+    seoData: { doctor: d, image: d.photo },
+  });
+});
+
+router.get('/dentist-new-cairo', (req, res) => {
+  const L = res.locals.L;
+  render(res, 'local', {
+    ...L, page: 'clinic', kind: 'local', title: L.t(local.title), description: L.t(local.description), ogImage: '/media/tour/t07.jpg',
+    crumbs: crumb(L, { name: L.s('nav.clinic'), url: L.link('/clinic') }, { name: L.t(local.title), url: L.link('/dentist-new-cairo') }),
+    seoData: { faq: local.faq, image: '/media/tour/t07.jpg' },
+  });
+});
+
 router.get('/clinic', (req, res) => {
   const L = res.locals.L;
   render(res, 'clinic', {
-    ...L, page: 'clinic', title: L.s('nav.clinic'), description: L.s('clinic.page.sub'), ogImage: '/media/tour/t07.jpg',
+    ...L, page: 'clinic', title: L.t({ en: 'Our Dental Clinic in Mivida, New Cairo', ar: 'عيادتنا في ميفيدا، القاهرة الجديدة' }), description: L.s('clinic.page.sub'), ogImage: '/media/tour/t07.jpg',
     crumbs: crumb(L, { name: L.s('nav.clinic'), url: L.link('/clinic') }),
   });
 });
@@ -182,7 +219,7 @@ router.get('/clinic', (req, res) => {
 router.get('/book', (req, res) => {
   const L = res.locals.L;
   render(res, 'book', {
-    ...L, page: 'book', title: L.s('nav.book'), description: L.s('book.sub'),
+    ...L, page: 'book', title: L.t({ en: 'Book a Dental Consultation in New Cairo', ar: 'احجز استشارة أسنان في القاهرة الجديدة' }), description: L.s('book.sub'),
     crumbs: crumb(L, { name: L.s('nav.book'), url: L.link('/book') }),
   });
 });
@@ -190,7 +227,7 @@ router.get('/book', (req, res) => {
 router.get('/blog', (req, res) => {
   const L = res.locals.L;
   render(res, 'blog', {
-    ...L, page: 'blog', title: L.s('blog.title'), description: L.s('blog.sub'),
+    ...L, page: 'blog', title: L.t({ en: 'Dental Guides: Veneers, Implants & Whitening', ar: 'أدلة الأسنان: الفينير والزراعة والتبييض' }), description: L.s('blog.sub'),
     crumbs: crumb(L, { name: L.s('nav.blog'), url: L.link('/blog') }),
     seoData: { posts },
   });
@@ -264,21 +301,29 @@ app.get('/robots.txt', (req, res) => {
   res.type('text/plain').send(lines.join('\n'));
 });
 
-app.get('/sitemap.xml', (req, res) => {
-  const entries = [
+app.get(`/${indexnow.KEY}.txt`, (req, res) => res.type('text/plain').send(indexnow.KEY));
+
+function sitemapEntries() {
+  return [
     { p: '/', pr: '1.0', img: ['/media/poster.jpg'] },
     { p: '/treatments', pr: '0.9' },
     ...content.treatments.map((t) => ({ p: `/treatments/${t.slug}`, pr: '0.9', img: [t.image] })),
     { p: '/cases', pr: '0.8', img: content.cases.flatMap((c) => [c.before, c.after]).filter(Boolean) },
     { p: '/doctors', pr: '0.8' },
+    ...content.doctors.map((d) => ({ p: `/doctors/${d.slug}`, pr: '0.8', img: [d.photo] })),
+    { p: '/dentist-new-cairo', pr: '0.9', img: ['/media/tour/t07.jpg'] },
     { p: '/clinic', pr: '0.7', img: content.tour.map((x) => x.src) },
     { p: '/book', pr: '0.8' },
     { p: '/blog', pr: '0.8' },
     ...posts.map((p) => ({ p: `/blog/${p.slug}`, pr: '0.7', lm: p.updated || p.date, img: [p.image] })),
   ];
-  const url = (p, lang) => BASE() + (lang === 'ar' ? '/ar' + (p === '/' ? '' : p) : p);
-  const xml = entries
-    .flatMap((e) => ['en', 'ar'].map((lang) => `<url><loc>${url(e.p, lang)}</loc><lastmod>${e.lm || BUILD_DATE}</lastmod><priority>${e.pr}</priority>`
+}
+const pageUrl = (p, lang) => BASE() + (lang === 'ar' ? '/ar' + (p === '/' ? '' : p) : p);
+
+app.get('/sitemap.xml', (req, res) => {
+  const url = pageUrl;
+  const xml = sitemapEntries()
+    .flatMap((e) => ['en', 'ar'].map((lang) => `<url><loc>${url(e.p, lang)}</loc><lastmod>${e.lm || CONTENT_UPDATED}</lastmod><priority>${e.pr}</priority>`
       + `<xhtml:link rel="alternate" hreflang="en" href="${url(e.p, 'en')}"/><xhtml:link rel="alternate" hreflang="ar" href="${url(e.p, 'ar')}"/><xhtml:link rel="alternate" hreflang="x-default" href="${url(e.p, 'en')}"/>`
       + (e.img || []).map((i) => `<image:image><image:loc>${BASE()}${i}</image:loc></image:image>`).join('')
       + '</url>'))
@@ -301,6 +346,7 @@ function llmsText(full) {
   out.push(`- Doctors: ${content.doctors.map((d) => `${d.name.en} (${en(d.role)}, ${en(d.focus)})`).join('; ')}`);
   if (en(c.address)) out.push(`- Address: ${en(c.address)}`);
   if (config.location.city) out.push(`- City: ${config.location.city}`);
+  content.doctors.forEach((d) => out.push(`- ${d.name.en} (${d.name.ar}): ${BASE()}/doctors/${d.slug}. ${en(d.credentials)}`));
   if (c.phone) out.push(`- Phone: ${c.phone}`);
   if (c.whatsapp) out.push(`- WhatsApp: https://wa.me/${c.whatsapp}`);
   if (c.email) out.push(`- Email: ${c.email}`);
@@ -320,7 +366,7 @@ function llmsText(full) {
     }
   });
   out.push('', '## Frequently asked questions');
-  content.faq.forEach((f) => out.push(`- Q: ${en(f.q)}`, `  A: ${en(f.a)}`));
+  [...local.faq, ...content.faq].forEach((f) => out.push(`- Q: ${en(f.q)}`, `  A: ${en(f.a)}`));
   out.push('', '## Journal (articles)');
   posts.forEach((p) => {
     out.push(`- [${p.title.en}](${BASE()}/blog/${p.slug}) — ${p.date}. ${en(p.answer)}`);
@@ -333,7 +379,7 @@ function llmsText(full) {
     }
   });
   out.push('', '## Pages');
-  ['/', '/treatments', '/cases', '/doctors', '/clinic', '/blog', '/book'].forEach((p) => out.push(`- ${BASE()}${p} (Arabic: ${BASE()}/ar${p === '/' ? '' : p})`));
+  ['/', '/dentist-new-cairo', '/treatments', '/cases', '/doctors', '/clinic', '/blog', '/book'].forEach((p) => out.push(`- ${BASE()}${p} (Arabic: ${BASE()}/ar${p === '/' ? '' : p})`));
   if (!full) out.push('', `Full version: ${BASE()}/llms-full.txt`);
   return out.join('\n');
 }
@@ -350,8 +396,14 @@ app.use((req, res) => {
   render(res, '404', { ...L, page: '404', title: '404', noindex: true });
 });
 
-fs.mkdirSync(path.join(__dirname, 'data'), { recursive: true });
+storage.importOldBookings();
 
 app.listen(PORT, () => {
   console.log(`SÉLIN Dental Aesthetics running on http://localhost:${PORT}`);
+  // Tell Bing about new pages, from the live server only.
+  if (isProd && storage.isHosted) {
+    setTimeout(() => {
+      indexnow.submit(BASE(), sitemapEntries().flatMap((e) => ['en', 'ar'].map((l) => ({ loc: pageUrl(e.p, l), lastmod: e.lm || CONTENT_UPDATED }))));
+    }, 60 * 1000).unref();
+  }
 });

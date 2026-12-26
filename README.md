@@ -10,25 +10,29 @@ Express + EJS (server-rendered for SEO), GSAP + Lenis motion, zero build step.
 - **Cinematic home page**: moon-phase preloader, star field, the promo film in an arch that expands to full screen on scroll, cursor-following treatment previews, horizontal clinic tour, word-by-word manifesto.
 - **Real before / after cases** with drag sliders.
 - **Real clinic imagery only**: every clinic, reception and suite photo is a frame cut from the promo film.
-- **Booking form** → saved to `data/bookings.ndjson` and optionally e-mailed (SMTP). WhatsApp button when a number is configured.
+- **Booking form** → saved to `bookings.ndjson` (see *Bookings* below) and optionally e-mailed (SMTP). WhatsApp button when a number is configured.
 - **Journal (blog)** in English and Arabic, with a direct-answer box, table of contents, key takeaways, FAQs, author box and share links.
 
 ## SEO and GEO (AI search)
 
 - Server-rendered HTML in `/` (English) and `/ar` (Arabic, RTL), with `hreflang` en / ar / x-default.
-- One connected **schema.org graph** per page: `Dentist` + `MedicalClinic` + `LocalBusiness`, `Physician` for each doctor, `MedicalProcedure` for each treatment, `FAQPage`, `BlogPosting` + `MedicalWebPage`, `BreadcrumbList`, `WebSite`, `ReserveAction`, and optionally `AggregateRating` / `Review`.
+- One connected **schema.org graph** per page: `Dentist` + `MedicalClinic` + `LocalBusiness`, `Person` + `ProfilePage` for each doctor (`/doctors/<slug>`), `MedicalProcedure` for each treatment, `FAQPage`, `BlogPosting` + `MedicalWebPage`, `BreadcrumbList`, `WebSite` and `ReserveAction`.
 - `/sitemap.xml`: both languages, hreflang alternates, image sitemap, `lastmod`.
 - `/robots.txt` explicitly welcomes AI crawlers: GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot, Google-Extended and others.
 - `/llms.txt` and `/llms-full.txt`: clean factual briefs for ChatGPT, Claude, Perplexity and Gemini.
 - Every article opens with a 2–4 sentence direct answer, written for featured snippets and AI citations.
-- Canonical URLs, trailing-slash 301s, Open Graph and Twitter cards, and a `speakable` spec.
+- `/dentist-new-cairo` (+ `/ar`): the local landing page.
+- **IndexNow** (`src/indexnow.js`): when a new version goes live on Hostinger, changed URLs are sent to Bing automatically. Google does not use IndexNow; use Search Console.
+- Search Console / Bing verification: set `GOOGLE_SITE_VERIFICATION` / `BING_SITE_VERIFICATION`.
+- When non-article pages really change, update `CONTENT_UPDATED` in `server.js` (sitemap `lastmod`).
+- Canonical URLs, www → main domain and trailing-slash 301s, Open Graph and Twitter cards, and a `speakable` spec.
 
 ### ★ Google star ratings — please read
 
 Stars next to your clinic in Google Search and Maps come from your **Google Business Profile** reviews. Google does not show stars that a business publishes about itself on its own website. To get stars:
 
 1. Claim or verify your Google Business Profile and collect reviews. Use `GOOGLE_REVIEW_URL` for the "Review us" button.
-2. Put your **real** current rating and review count in `GOOGLE_RATING` / `GOOGLE_RATING_COUNT`. The site then shows a rating badge and adds it to the structured data.
+2. Put your **real** current rating and review count in `GOOGLE_RATING` / `GOOGLE_RATING_COUNT`. The site then shows a rating badge. It is deliberately not in the structured data.
 3. Add real patient reviews (with permission) in `src/content.js → reviews`. Never invent reviews.
 
 ## Run locally
@@ -45,7 +49,9 @@ npm start            # http://localhost:3000
 3. **Environment variables**: copy what you need from `.env.example`. Set at least `NODE_ENV=production` and `SITE_URL`.
 4. Connect your domain, then submit `https://YOURDOMAIN/sitemap.xml` in Google Search Console.
 
-> Booking requests are written to `data/bookings.ndjson`. Redeploys can reset the app folder, so set the SMTP variables to receive every booking by e-mail as well.
+### Bookings
+
+On Hostinger, requests are saved to `domains/<domain>/selin-data/bookings.ndjson`: outside `public_html` and kept across deploys (locally: `data/bookings.ndjson`). Override with `DATA_DIR`. Nobody is notified unless the SMTP variables are set, so set them.
 
 ## Editing content
 
@@ -53,7 +59,9 @@ npm start            # http://localhost:3000
 |---|---|
 | Phone, WhatsApp, address, hours, Instagram, Google rating | `src/config.js` (or environment variables) |
 | Treatments, doctors, cases, FAQ, clinic tour, reviews | `src/content.js` |
-| Blog articles (EN + AR) | `src/blog.js` |
+| Blog articles (EN + AR) | `src/blog.js`, `src/guides.js` |
+| Extra treatment questions | `src/treatment-faq.js` |
+| New Cairo page | `src/local.js` |
 | Interface text (EN + AR) | `src/i18n.js` |
 | Styles / animation | `public/css/main.css`, `public/js/main.js` |
 

@@ -16,6 +16,7 @@ const doctors = [
     focus: { en: 'Fixed Prosthodontics & Aesthetic Dentistry', ar: 'التركيبات الثابتة وتجميل الأسنان' },
     credentials: { en: 'BDS · Master’s degree · Assistant Lecturer, Fixed Prosthodontics', ar: 'بكالوريوس طب الأسنان · ماجستير · مدرس مساعد التركيبات الثابتة' },
     photo: '/media/doctors/walid-zaki.webp',
+    instagram: 'https://www.instagram.com/walidszaki/',
     quote: {
       en: 'A beautiful smile is engineered in microns and judged in a single glance. We obsess over both.',
       ar: 'الابتسامة الجميلة تُصنع بدقة الميكرون وتُرى في نظرة واحدة. ونحن نهتم بالاثنين.',
@@ -679,5 +680,8 @@ const stories = [
     },
   },
 ];
+
+const moreFaq = require('./treatment-faq');
+treatments.forEach((t) => t.faq.push(...(moreFaq[t.slug] || [])));
 
 module.exports = { doctors, treatments, cases, journey, tour, faq, reviews, smiles, stories };

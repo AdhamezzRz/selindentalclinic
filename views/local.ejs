@@ -1,0 +1,59 @@
+<%- include('partials/head') %>
+
+<section class="thero sec--dark">
+  <div class="wrap thero-grid">
+    <div class="thero-copy">
+      <%- include('partials/crumbs') %>
+      <h1 class="display phero-title split-lines"><%= t(local.heading) %></h1>
+      <p class="lede hero-in"><%= t(local.answer) %></p>
+      <div class="row-btns hero-in">
+        <a class="btn btn--gold magnetic" href="<%= link('/book') %>"><span><%= s('nav.book') %></span></a>
+        <% if (config.contact.mapLink) { %><a class="btn btn--ghost magnetic" href="<%= config.contact.mapLink %>" target="_blank" rel="noopener"><span><%= s('info.directions') %></span></a><% } %>
+      </div>
+    </div>
+    <div class="thero-img">
+      <div class="thero-arch"><img src="/media/tour/t07.jpg" alt="<%= lang === 'ar' ? 'عيادة سيلين لتجميل الأسنان في ميفيدا، القاهرة الجديدة' : 'SÉLIN Dental Aesthetics clinic in Mivida, New Cairo' %>" style="height:100%" fetchpriority="high" decoding="async"></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec--pearl">
+  <div class="wrap tdetail">
+    <div class="tdetail-cols">
+      <div>
+        <p class="eyebrow"><span class="spark"></span><%= s('nav.treatments') %></p>
+        <ul class="ticks">
+          <% content.treatments.forEach(function (tr) { %><li><a class="ulink" href="<%= link('/treatments/' + tr.slug) %>"><%= t(tr.name) %></a></li><% }) %>
+        </ul>
+      </div>
+      <div>
+        <p class="eyebrow"><span class="spark"></span><%= s('info.visit') %></p>
+        <ul class="ticks">
+          <li><%= t(config.contact.address) %></li>
+          <li><%= t(config.contact.hours) %></li>
+          <li><a class="ulink" dir="ltr" href="tel:<%= config.contact.phone.replace(/\s/g, '') %>"><%= config.contact.phone %></a></li>
+          <% content.doctors.forEach(function (d) { %><li><a class="ulink" href="<%= link('/doctors/' + d.slug) %>"><%= t(d.name) %></a></li><% }) %>
+          <li><a class="ulink" href="<%= link('/cases') %>"><%= s('nav.cases') %></a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="faq sec sec--dust">
+  <div class="wrap faq-grid">
+    <div><p class="eyebrow"><span class="spark"></span><%= s('faq.label') %></p><h2 class="display h2"><%= s('faq.title') %></h2></div>
+    <div class="faq-list">
+      <% local.faq.forEach(function (f) { %>
+        <details class="faq-item"><summary><span><%= t(f.q) %></span><i aria-hidden="true"></i></summary><div class="faq-a"><p><%= t(f.a) %></p></div></details>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<% if (config.contact.mapEmbed) { %>
+<section class="map"><iframe src="<%= config.contact.mapEmbed %>" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="<%= s('info.directions') %>"></iframe></section>
+<% } %>
+
+<%- include('partials/cta') %>
+<%- include('partials/foot') %>

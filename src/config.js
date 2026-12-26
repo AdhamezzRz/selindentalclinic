@@ -17,7 +17,7 @@ module.exports = {
     name: 'SELIN',
     tagline: 'Dental Aesthetics',
     // Public URL of the site, used for SEO / sitemap / social cards.
-    siteUrl: env('SITE_URL', 'https://selindental.com'),
+    siteUrl: env('SITE_URL', 'https://selindentalaethestics.com'),
   },
 
   contact: {
@@ -60,7 +60,7 @@ module.exports = {
    * Star ratings in Google Search / Maps come from your Google Business
    * Profile reviews. Paste the profile + "write a review" links here, and
    * enter your CURRENT Google rating & review count (real numbers only).
-   * The site then shows a rating badge, and adds it to the structured data.
+   * The site then shows a rating badge.
    */
   google: {
     businessUrl: env('GOOGLE_BUSINESS_URL', 'https://www.google.com/maps/search/?api=1&query=Selin+Dental+Aesthetics+Eterna+Healthcare+City+New+Cairo'),
@@ -70,6 +70,9 @@ module.exports = {
     // Google Search Console verification token (meta tag content), optional
     siteVerification: env('GOOGLE_SITE_VERIFICATION', ''),
   },
+
+  // Bing Webmaster Tools verification token (meta tag content), optional
+  bingVerification: env('BING_SITE_VERIFICATION', ''),
 
   social: {
     instagram: env('SOCIAL_INSTAGRAM', 'https://www.instagram.com/selindentalaesthetics/'),

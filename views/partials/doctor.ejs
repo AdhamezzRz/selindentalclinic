@@ -13,7 +13,7 @@
     <span class="doc-role"><%= t(d.role) %></span>
   </div>
   <div class="doc-body">
-    <h3 class="doc-name display"><%= t(d.name) %></h3>
+    <h3 class="doc-name display"><a href="<%= link('/doctors/' + d.slug) %>"><%= t(d.name) %></a></h3>
     <p class="doc-focus"><%= t(d.focus) %></p>
     <% if (d.credentials) { %><p class="doc-cred"><%= t(d.credentials) %></p><% } %>
     <blockquote class="doc-quote">“<%= t(d.quote) %>”</blockquote>

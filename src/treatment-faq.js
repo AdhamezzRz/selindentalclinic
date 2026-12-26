@@ -1,0 +1,72 @@
+/** Extra questions per treatment (EN + AR), added to the ones in content.js. */
+const q = (en, ar, aEn, aAr) => ({ q: { en, ar }, a: { en: aEn, ar: aAr } });
+
+module.exports = {
+  'porcelain-veneers': [
+    q('How many veneers do I need?', 'كم عدد الفينير الذي أحتاجه؟',
+      'It depends on how many teeth show when you smile and what you want to change. Some guests need one or two, others design the full smile line. Your digital design shows the options before you decide.',
+      'يعتمد ذلك على عدد الأسنان الظاهرة عند الابتسام وعلى ما تريد تغييره. يحتاج البعض واحدة أو اثنتين، ويصمم آخرون خط الابتسامة بالكامل. يوضح لك التصميم الرقمي الخيارات قبل أن تقرر.'),
+    q('Are veneers reversible?', 'هل يمكن التراجع عن الفينير؟',
+      'Usually not. Most porcelain veneers need a small amount of enamel to be shaped, so the tooth will always need a covering afterwards. That is why we ask you to approve a mock-up first.',
+      'غالبًا لا. يحتاج معظم فينير البورسلين إلى تشكيل جزء بسيط من المينا، فيظل السن بحاجة إلى تغطية بعد ذلك. لهذا نطلب موافقتك على نموذج تجريبي أولًا.'),
+    q('How much do veneers cost?', 'كم تكلفة الفينير؟',
+      'The cost depends on the number of teeth, the ceramic and any treatment needed first. You receive a written plan and cost before anything begins.',
+      'تعتمد التكلفة على عدد الأسنان ونوع الخزف وأي علاج مطلوب قبلها. تحصل على خطة وتكلفة مكتوبة قبل البدء بأي شيء.'),
+  ],
+  'digital-smile-design': [
+    q('Can I see my new smile before treatment?', 'هل يمكنني رؤية ابتسامتي الجديدة قبل العلاج؟',
+      'Yes. You see the design on screen, and for many treatments you can try a mock-up in your mouth and tell us what to change.',
+      'نعم. ترى التصميم على الشاشة، وفي كثير من العلاجات تجرب نموذجًا في فمك وتخبرنا بما تريد تعديله.'),
+    q('Which treatments use digital smile design?', 'ما العلاجات التي تستخدم التصميم الرقمي؟',
+      'It most often guides veneers and crowns, and it can also help plan aligners, implants and combined treatments that change how your smile looks.',
+      'يُستخدم غالبًا مع الفينير والتيجان، ويساعد أيضًا في تخطيط التقويم الشفاف والزراعة والعلاجات المشتركة التي تغير شكل الابتسامة.'),
+  ],
+  'dental-implants': [
+    q('How long does an implant take from start to finish?', 'كم تستغرق زراعة السن من البداية للنهاية؟',
+      'Usually 3–6 months, because the bone needs time to bond with the implant before the final crown. Some cases need longer, for example when bone has to be rebuilt first.',
+      'عادةً من 3 إلى 6 أشهر، لأن العظم يحتاج وقتًا ليلتحم بالزرعة قبل تركيب التاج النهائي. وقد تحتاج بعض الحالات مدة أطول، مثل الحاجة إلى بناء العظم أولًا.'),
+    q('Am I suitable for a dental implant?', 'هل تناسبني زراعة الأسنان؟',
+      'Many adults with healthy gums and enough bone are. Smoking, uncontrolled diabetes and some medicines can affect healing, so we review your health and scans first.',
+      'تناسب الزراعة كثيرًا من البالغين ممن لديهم لثة سليمة وعظم كافٍ. قد يؤثر التدخين والسكري غير المنضبط وبعض الأدوية على الالتئام، لذلك نراجع حالتك الصحية والأشعة أولًا.'),
+  ],
+  'teeth-whitening': [
+    q('How long does teeth whitening last?', 'كم يدوم تبييض الأسنان؟',
+      'It varies from months to a few years. Coffee, tea and smoking bring colour back sooner. Good cleaning and occasional top-ups keep the shade longer.',
+      'تختلف المدة من عدة أشهر إلى بضع سنوات. القهوة والشاي والتدخين تعيد اللون أسرع، بينما يساعد التنظيف الجيد وجلسات التجديد على بقاء الدرجة مدة أطول.'),
+    q('Does whitening work on veneers or crowns?', 'هل يعمل التبييض على الفينير أو التيجان؟',
+      'No. Whitening only changes natural teeth. If you are planning veneers or crowns, whiten first so the new ceramic can match.',
+      'لا. التبييض يغير لون الأسنان الطبيعية فقط. إن كنت تخطط للفينير أو التيجان، فابدأ بالتبييض ليُطابق الخزف الجديد اللون.'),
+  ],
+  'clear-aligners': [
+    q('Can clear aligners fix every case?', 'هل يعالج التقويم الشفاف كل الحالات؟',
+      'No. They work well for many crowding and spacing cases, but some bite problems are better treated with braces. We will tell you honestly which suits you.',
+      'لا. يناسب كثيرًا من حالات التزاحم والفراغات، لكن بعض مشكلات الإطباق يعالجها التقويم التقليدي بشكل أفضل. سنخبرك بصدق أيهما يناسبك.'),
+    q('Will I need a retainer afterwards?', 'هل أحتاج إلى مثبت بعد العلاج؟',
+      'Yes. Teeth tend to drift back, so a retainer keeps your result in place after aligners or braces.',
+      'نعم. تميل الأسنان إلى العودة لمكانها، لذلك يحافظ المثبت على النتيجة بعد التقويم الشفاف أو التقليدي.'),
+  ],
+  orthodontics: [
+    q('Am I too old for braces?', 'هل فات أوان التقويم بالنسبة لي؟',
+      'Age alone is not a barrier. Healthy teeth and gums matter more, and many adults straighten their teeth.',
+      'العمر وحده ليس عائقًا. الأهم هو صحة الأسنان واللثة، وكثير من البالغين يقوّمون أسنانهم.'),
+    q('Should I straighten my teeth before veneers?', 'هل أقوّم أسناني قبل الفينير؟',
+      'Sometimes. If teeth are clearly crowded or rotated, aligning them first can mean less shaping of the natural tooth later.',
+      'أحيانًا. إذا كان التزاحم أو الدوران واضحًا، فإن التقويم أولًا قد يقلل الحاجة إلى برد السن الطبيعي لاحقًا.'),
+  ],
+  'zirconia-crowns': [
+    q('When do I need a crown instead of a veneer?', 'متى أحتاج إلى تاج بدلًا من الفينير؟',
+      'A crown is usually the better choice when a tooth is cracked, heavily filled or root-treated and needs protection all the way around.',
+      'يكون التاج عادةً الخيار الأفضل عندما يكون السن مشروخًا أو به حشوة كبيرة أو معالجًا عصبيًا ويحتاج حماية من كل الجوانب.'),
+    q('Are zirconia crowns metal-free?', 'هل تيجان الزركونيا خالية من المعدن؟',
+      'Yes, in the everyday sense. Zirconia is a white ceramic with no metal core, so there is no grey line at the gum.',
+      'نعم، بالمعنى المتعارف عليه. الزركونيا خزف أبيض بلا قاعدة معدنية، فلا يظهر خط رمادي عند اللثة.'),
+  ],
+  'preventive-care': [
+    q('Does professional cleaning damage enamel?', 'هل يضر تنظيف الأسنان الاحترافي بالمينا؟',
+      'No. Cleaning removes hardened tartar and stains, not healthy enamel. Teeth can feel sensitive for a day or two.',
+      'لا. يزيل التنظيف الجير المتصلب والتصبغات وليس المينا السليمة. وقد تشعر بحساسية بسيطة ليوم أو يومين.'),
+    q('What should I do if my gums bleed?', 'ماذا أفعل إذا كانت لثتي تنزف؟',
+      'Keep brushing gently and book a check-up. Bleeding is often an early sign of gum inflammation, which is easier to treat early.',
+      'استمر في التنظيف بلطف واحجز فحصًا. النزيف غالبًا علامة مبكرة على التهاب اللثة، وعلاجه أسهل في البداية.'),
+  ],
+};

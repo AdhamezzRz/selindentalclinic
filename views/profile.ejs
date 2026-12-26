@@ -1,0 +1,44 @@
+<%- include('partials/head') %>
+
+<section class="thero sec--dark">
+  <div class="wrap thero-grid">
+    <div class="thero-copy">
+      <%- include('partials/crumbs') %>
+      <p class="eyebrow hero-in"><span class="spark"></span><%= t(d.role) %> · SÉLIN</p>
+      <h1 class="display phero-title split-lines"><%= t(d.name) %></h1>
+      <p class="thero-kicker hero-in"><em><%= t(d.focus) %></em></p>
+      <p class="lede hero-in"><%= t(d.credentials) %></p>
+      <div class="row-btns hero-in">
+        <a class="btn btn--gold magnetic" href="<%= link('/book') %>"><span><%= s('nav.book') %></span></a>
+        <% if (d.instagram) { %><a class="btn btn--ghost magnetic" href="<%= d.instagram %>" target="_blank" rel="noopener me"><span>Instagram</span></a><% } %>
+      </div>
+    </div>
+    <div class="thero-img">
+      <div class="thero-arch"><img src="<%= d.photo %>" alt="<%= t(d.name) %>, <%= t(d.focus) %>, SÉLIN Dental Aesthetics" width="1200" height="1500" style="height:100%;object-position:50% 20%" fetchpriority="high" decoding="async"></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec--pearl">
+  <div class="wrap tdetail">
+    <p class="tdetail-intro display"><%= t(d.bio) %></p>
+    <div class="tdetail-cols">
+      <div>
+        <p class="eyebrow"><span class="spark"></span><%= s('nav.treatments') %></p>
+        <ul class="ticks">
+          <% ['porcelain-veneers', 'digital-smile-design', 'zirconia-crowns'].forEach(function (slug) { const tr = content.treatments.find(x => x.slug === slug); %>
+            <li><a class="ulink" href="<%= link('/treatments/' + slug) %>"><%= t(tr.name) %></a></li>
+          <% }) %>
+        </ul>
+      </div>
+      <div>
+        <p class="eyebrow"><span class="spark"></span><%= s('info.visit') %></p>
+        <p><%= t(config.contact.address) %></p>
+        <p><a class="ulink" href="<%= link('/dentist-new-cairo') %>"><%= t(local.heading) %></a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/cta') %>
+<%- include('partials/foot') %>

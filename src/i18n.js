@@ -5,8 +5,8 @@ const ui = {
   'meta.title': { en: 'SÉLIN Dental Aesthetics | Veneers & Smile Design in New Cairo', ar: 'سيلين لتجميل الأسنان | فينير وتصميم ابتسامة في القاهرة الجديدة' },
   'doctors.seo': { en: 'Dr. Walid Zaki & Dr. Mohammed Khaled — Our Dentists', ar: 'د. وليد زكي ود. محمد خالد — أطباؤنا' },
   'meta.desc': {
-    en: 'SÉLIN Dental Aesthetics in New Cairo (Eterna Healthcare City, Mivida) by Dr. Walid Zaki & Dr. Mohammed Khaled. 5.0★ on Google. Porcelain veneers, digital smile design, implants, whitening and clear aligners.',
-    ar: 'سيلين لتجميل الأسنان في القاهرة الجديدة (إيترنا هيلثكير سيتي، ميفيدا) مع د. وليد زكي ود. محمد خالد. تقييم 5.0★ على جوجل. فينير وتصميم ابتسامة رقمي وزراعة وتبييض وتقويم شفاف.',
+    en: 'Cosmetic dental clinic in Mivida, New Cairo. Porcelain veneers, digital smile design, implants and whitening with Dr. Walid Zaki & Dr. Mohammed Khaled.',
+    ar: 'عيادة تجميل أسنان في ميفيدا، القاهرة الجديدة. فينير وتصميم ابتسامة رقمي وزراعة وتبييض مع د. وليد زكي ود. محمد خالد. احجز استشارتك.',
   },
 
   'nav.home': { en: 'Home', ar: 'الرئيسية' },
@@ -21,8 +21,8 @@ const ui = {
   'blog.label': { en: 'The SÉLIN Journal', ar: 'مدونة سيلين' },
   'blog.title': { en: 'Smile knowledge, honestly told', ar: 'معرفة الابتسامة بصدق' },
   'blog.sub': {
-    en: 'Clear, doctor-written guides on veneers, implants, whitening, aligners and caring for your smile — in English and Arabic.',
-    ar: 'أدلة واضحة يكتبها الأطباء عن الفينير والزراعة والتبييض والتقويم الشفاف والعناية بابتسامتك، بالعربية والإنجليزية.',
+    en: 'Clear guides on veneers, implants, whitening, aligners and caring for your smile — in English and Arabic.',
+    ar: 'أدلة واضحة عن الفينير والزراعة والتبييض والتقويم الشفاف والعناية بابتسامتك، بالعربية والإنجليزية.',
   },
   'blog.read': { en: 'Read article', ar: 'اقرأ المقال' },
   'blog.min': { en: 'min read', ar: 'دقائق قراءة' },

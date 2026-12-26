@@ -467,6 +467,7 @@ const posts = [
   },
 ];
 
+posts.push(...require('./guides'));
 posts.sort((a, b) => (a.date < b.date ? 1 : -1));
 
 module.exports = { posts };

@@ -16,7 +16,7 @@ const ID = {
   clinic: () => BASE() + '/#clinic',
   website: () => BASE() + '/#website',
   logo: () => BASE() + '/#logo',
-  doctor: (slug) => `${BASE()}/doctors#${slug}`,
+  doctor: (slug) => `${BASE()}/doctors/${slug}#person`,
   treatment: (slug) => `${BASE()}/treatments/${slug}#procedure`,
 };
 
@@ -47,7 +47,7 @@ function clinicNode(lang) {
       { '@type': 'Place', name: 'Fifth Settlement' },
     ],
     containedInPlace: { '@type': 'Place', name: 'Eterna Healthcare City, Mivida, New Cairo' },
-    medicalSpecialty: 'Dentistry',
+    medicalSpecialty: 'https://schema.org/Dentistry',
     isAcceptingNewPatients: true,
     address: hasAddress
       ? {
@@ -72,9 +72,8 @@ function clinicNode(lang) {
       name: 'Book a consultation',
     },
   };
-  if (g.ratingValue && g.ratingCount) {
-    node.aggregateRating = { '@type': 'AggregateRating', ratingValue: g.ratingValue, reviewCount: g.ratingCount, bestRating: '5', worstRating: '1' };
-  }
+  // The Google rating is shown on the page but not marked up: Google ignores ratings a
+  // business publishes about itself. Stars come from the Google Business Profile.
   if (content.reviews.length) {
     node.review = content.reviews.slice(0, 10).map((r) => ({
       '@type': 'Review',
@@ -90,23 +89,23 @@ function clinicNode(lang) {
 
 function doctorNode(d, lang) {
   return {
-    '@type': ['Physician', 'Person'],
+    '@type': 'Person',
     '@id': ID.doctor(d.slug),
     name: d.name.en,
     alternateName: d.name.ar,
-    jobTitle: pick(d.role, lang),
+    jobTitle: `${pick(d.role, lang)}, ${pick(d.focus, lang)}`,
     description: pick(d.bio, lang),
-    medicalSpecialty: 'Dentistry',
+    sameAs: d.instagram ? [d.instagram] : undefined,
     knowsAbout: [pick(d.focus, 'en'), pick(d.focus, 'ar')],
     worksFor: { '@id': ID.clinic() },
     image: d.photo ? abs(d.photo) : undefined,
-    url: `${BASE()}${lang === 'ar' ? '/ar' : ''}/doctors`,
+    url: `${BASE()}${lang === 'ar' ? '/ar' : ''}/doctors/${d.slug}`,
   };
 }
 
 function procedureNode(t, lang) {
   return {
-    '@type': 'MedicalProcedure',
+    '@type': ['MedicalProcedure', 'Service'],
     '@id': ID.treatment(t.slug),
     name: pick(t.name, lang),
     alternateName: lang === 'ar' ? t.name.en : t.name.ar,
@@ -117,6 +116,7 @@ function procedureNode(t, lang) {
     howPerformed: t.steps.map((s) => pick(s, lang)).join(' → '),
     procedureType: t.slug === 'dental-implants' ? 'https://schema.org/SurgicalProcedure' : 'https://schema.org/NoninvasiveProcedure',
     provider: { '@id': ID.clinic() },
+    areaServed: { '@type': 'City', name: 'New Cairo' },
   };
 }
 
@@ -162,7 +162,7 @@ function buildGraph(o) {
   ];
 
   const page = {
-    '@type': kind === 'post' ? 'WebPage' : kind === 'faq' ? 'WebPage' : 'WebPage',
+    '@type': kind === 'profile' ? 'ProfilePage' : 'WebPage',
     '@id': url + '#webpage',
     url,
     name: title,
@@ -181,6 +181,11 @@ function buildGraph(o) {
 
   if (kind === 'home') {
     content.treatments.forEach((t) => graph.push(procedureNode(t, lang)));
+  }
+  if (kind === 'profile') page.mainEntity = { '@id': ID.doctor(data.doctor.slug) };
+  if (kind === 'local') {
+    page.mainEntity = { '@id': ID.clinic() };
+    graph.push(faqNode(data.faq, lang, url));
   }
   if (kind === 'book') {
     const f = faqNode(content.faq, lang, url);
@@ -201,13 +206,6 @@ function buildGraph(o) {
         transcript: st.lang === 'en' ? st.transcript.en : st.transcript.ar,
         publisher: { '@id': ID.clinic() },
         about: { '@id': ID.treatment(st.treatment) },
-        hasPart: st.chapters.map((c, i) => ({
-          '@type': 'Clip',
-          name: pick(c.label, lang),
-          startOffset: Math.floor(c.t),
-          endOffset: Math.floor(st.chapters[i + 1] ? st.chapters[i + 1].t : st.duration),
-          url: abs((lang === 'ar' ? '/ar' : '') + '/#stories'),
-        })),
       });
     });
   }

@@ -1,7 +1,8 @@
 const fs = require('fs');
 const path = require('path');
+const { file } = require('./storage');
 
-const FILE = path.join(__dirname, '..', 'data', 'bookings.ndjson');
+const FILE = file('bookings.ndjson');
 
 let transporter = null;
 function getTransporter(mail) {
